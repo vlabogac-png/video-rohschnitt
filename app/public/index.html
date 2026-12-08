@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Cutter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ===== Start ===== -->
+<section class="screen" id="start">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div></div>
+  <div class="wiz">
+    <div class="steps" data-step="1"></div>
+    <h1>Welches Video schneiden wir?</h1>
+    <div class="sub">Zieh dein Rohvideo hier rein. Die Analyse startet sofort im Hintergrund, während du den Stil wählst.</div>
+    <div class="wiz-body">
+      <label class="drop" id="drop">
+        <input type="file" id="fileInput" accept=".mov,.mp4,.m4v,video/*" hidden>
+        <div class="ico">⬆︎</div>
+        <div style="font-size:15px;font-weight:600" id="dropTitle">Video hierher ziehen</div>
+        <div class="muted" style="margin-top:4px" id="dropSub">oder klicken zum Auswählen · MOV, MP4 · bis 4K</div>
+        <div class="bar big" id="upBar" hidden><i></i></div>
+      </label>
+      <div class="recent"><h3>Projekte</h3><div id="projList"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Analyse ===== -->
+<section class="screen" id="analyse">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted pname"></span></div>
+  <div class="wiz">
+    <div class="steps" data-step="1"></div>
+    <h1>Video geladen</h1>
+    <div class="sub">Während Claude analysiert, kannst du schon den Stil wählen.</div>
+    <div class="wiz-body">
+      <div style="display:flex;gap:22px;justify-content:center;align-items:flex-start">
+        <div class="thumb" style="width:150px;flex:none" id="anThumb"></div>
+        <div class="analyse" id="anSteps"></div>
+      </div>
+    </div>
+    <div class="wiz-foot"><button onclick="nav('')">Anderes Video</button><button class="btn-accent" onclick="nav(`p/${P}/stil`)">Weiter: Stil wählen →</button></div>
+  </div>
+</section>
+
+<!-- ===== Stil ===== -->
+<section class="screen" id="stil">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted bgstatus"></span></div>
+  <div class="wiz">
+    <div class="steps" data-step="2"></div>
+    <h1>Welcher Stil?</h1>
+    <div class="sub">Jeder Stil legt Untertitel, Farblook und Schnitt-Tempo fest. Alles bleibt im Editor änderbar.</div>
+    <div class="wiz-body"><div class="presets" id="presets"></div></div>
+    <div class="wiz-foot"><button onclick="history.back()">← Zurück</button><button class="btn-accent" onclick="nav(`p/${P}/fein`)">Weiter: Feinschliff →</button></div>
+  </div>
+</section>
+
+<!-- ===== Feinschliff ===== -->
+<section class="screen" id="fein">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted bgstatus"></span></div>
+  <div class="wiz">
+    <div class="steps" data-step="3"></div>
+    <h1>Wie viel soll passieren?</h1>
+    <div class="sub">Claude macht daraus einen Vorschlag. Du prüfst und änderst alles im Editor.</div>
+    <div class="wiz-body">
+      <div class="tune">
+        <div class="card">
+          <h3>Edit-Stärke</h3>
+          <div class="intens" id="intens"></div>
+          <div class="lvl-desc" id="lvlDesc"></div>
+          <div class="opt"><div class="t"><div>Untertitel</div><div>Immer an. Design wählst du im Editor.</div></div><div class="sw on lock"></div></div>
+          <div class="opt"><div class="t"><div>Inhalte umstellen erlauben <span class="tag">bald</span></div><div>z. B. den stärksten Satz als Hook nach vorne holen</div></div><div class="sw" data-set="reorder"></div></div>
+          <div class="opt"><div class="t"><div>KI-Bilder erzeugen <span class="tag">bald</span></div><div>Illustrationen zu wichtigen Begriffen</div></div><div class="sw" data-set="aiImages"></div></div>
+          <div class="opt"><div class="t"><div>Audio verbessern <span class="tag">bald</span></div><div>Rauschen entfernen, Lautheit −14 LUFS</div></div><div class="sw" data-set="audio"></div></div>
+          <div class="opt"><div class="t"><div>Ausgabe</div><div>Format und Bildrate</div></div>
+            <select id="outSel"><option value="1080x1920x30">1080 × 1920 · 30 fps</option><option value="2160x3840x30">2160 × 3840 (4K) · 30 fps</option><option value="1080x1920x60">1080 × 1920 · 60 fps</option></select></div>
+        </div>
+        <div class="card" style="text-align:center">
+          <h3 style="text-align:left">Dein Stil</h3>
+          <div class="thumb summary-thumb" id="sumThumb"></div>
+          <div style="font-weight:600" id="sumName"></div>
+          <div class="muted" id="sumDesc" style="font-size:12px"></div>
+          <button class="btn-ghost" style="margin-top:8px" onclick="history.back()">Ändern</button>
+        </div>
+      </div>
+    </div>
+    <div class="wiz-foot"><button onclick="history.back()">← Zurück</button><button class="btn-accent" id="goEditor">✦ Claude schneiden lassen</button></div>
+  </div>
+</section>
+
+<!-- ===== Warten auf Analyse ===== -->
+<section class="screen" id="warten">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div></div>
+  <div class="wiz"><div class="steps" data-step="4"></div><h1>Claude schneidet …</h1><div class="sub">Gleich fertig. Danach öffnet sich der Editor von selbst.</div>
+    <div class="wiz-body"><div class="analyse" id="waitSteps" style="margin:0 auto"></div></div></div>
+</section>
+
+<!-- ===== Editor ===== -->
+<section class="screen" id="editor">
+  <div class="top">
+    <div class="logo" onclick="nav('')" style="cursor:pointer"><i>✂</i>Claude Cutter</div>
+    <span class="muted pname"></span><span class="tag v" id="styleTag"></span>
+    <div class="spacer"></div>
+    <span class="muted" id="status"></span>
+    <button onclick="nav(`p/${P}/stil`)">Stil wechseln</button>
+    <button id="renderDraft">Entwurf ansehen</button>
+    <button class="btn-accent" id="renderFinal">Final rendern</button>
+  </div>
+  <div class="ed">
+    <div class="stage">
+      <div class="phone" id="phone">
+        <video id="video" preload="auto" playsinline></video>
+        <div class="gfxlayer"><div class="gfxcanvas" id="gfxcanvas"></div></div>
+        <div class="capbox" id="capbox"></div>
+        <div class="safe" id="safe"><i style="top:0;left:0;right:0;height:14%"></i><i style="bottom:0;left:0;right:0;height:22%"></i><i style="top:30%;right:0;width:12%;bottom:22%"></i></div>
+      </div>
+      <div class="transport">
+        <button id="playBtn" class="btn-accent">▶</button>
+        <span class="muted time" id="time">0:00.0</span>
+        <button class="btn-ghost on" id="skipBtn" title="Beim Abspielen die Schnitte überspringen">Schnitte überspringen</button>
+        <button class="btn-ghost" id="safeBtn" title="Bereiche, die Instagram überdeckt">Safe Zones</button>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="stats">
+        <div><div class="big" id="stLen">–</div><div class="muted">Länge nach Schnitt</div></div>
+        <div><div class="big dim" id="stOrig">–</div><div class="muted">Original</div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="card transcript" id="transcript" style="flex:none;max-height:180px"></div>
+      <div class="card">
+        <div class="group-h"><h3>Grafiken & Animationen</h3><span class="muted" id="gfxStatus" style="font-size:12px"></span>
+          <button class="btn-ghost" id="gfxSuggest">✦ Claude: Grafiken vorschlagen</button>
+          <div class="addwrap"><button id="gfxAddBtn">＋ Grafik</button><div class="addmenu" id="gfxAddMenu" hidden></div></div></div>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="tabs">
+        <button class="on" data-tab="t-sug">Schnitte <span class="tag v" id="sugCount">0</span></button>
+        <button data-tab="t-gfx">Grafik</button>
+        <button data-tab="t-cap">Untertitel</button>
+        <button data-tab="t-col">Farbe</button>
+        <button data-tab="t-aud">Audio</button>
+      </div>
+      <div class="tab on" id="t-sug"></div>
+      <div class="tab" id="t-gfx"></div>
+      <div class="tab" id="t-cap"></div>
+      <div class="tab" id="t-col"></div>
+      <div class="tab" id="t-aud"><div class="muted">Rauschentfernung, Lautheit, eigene Musik und Soundeffekte kommen in einem späteren Ausbauschritt.</div></div>
+      <div class="claude-answer" id="answer" hidden></div>
+      <div class="side-foot"><input id="askInput" placeholder="Claude etwas sagen … z. B. „schneide den Satz über Mexiko raus“"><button class="btn-accent" id="askBtn">↵</button></div>
+    </div>
+  </div>
+  <div class="tl">
+    <div class="tl-bar"><span>Timeline</span><input type="range" id="zoom" min="0" max="100" value="0" style="width:120px" title="Zoom"><div class="spacer"></div>
+      <span class="kbd"><b>Leertaste</b> Play · <b>Ziehen + X</b> schneiden · <b>R</b> Schnitt an/aus · <b>Entf</b> löschen · <b>←/→</b> Frame · <b>⌘Z</b> zurück · Kanten ziehen</span></div>
+    <canvas id="tl"></canvas>
+  </div>
+</section>
+
+<script src="gfx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

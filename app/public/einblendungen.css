@@ -1,0 +1,41 @@
+.stufen { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.stufen a { color: var(--muted); text-decoration: none; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
+.stufen a:hover { color: var(--text); }
+.stufen a.aktiv { color: var(--text); background: var(--panel2); font-weight: 600; }
+
+main.ein .oben { align-items: stretch; }
+.buehne { position: relative; height: 62vh; aspect-ratio: 9 / 16; flex: none; background: #000; border-radius: 10px; overflow: hidden; }
+.buehne video#video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+.vollbild { position: absolute; inset: 0; background: #000; }
+.vollbild video, .vollbild img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; display: block; }
+.grafiken { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; pointer-events: none; }
+.plant { position: absolute; inset: auto 0 0 0; padding: 10px; text-align: center; background: #000c; color: #fff; font-weight: 600; }
+
+.rechts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; max-height: 62vh; }
+.liste { flex: 1.3; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-height: 120px; }
+.eintrag { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.eintrag:hover { background: var(--panel2); }
+.eintrag.gewaehlt { outline: 1px solid var(--text); outline-offset: -1px; }
+.eintrag.abgelehnt { opacity: .5; }
+.eintrag .zeit { font-variant-numeric: tabular-nums; color: var(--muted); }
+.eintrag .inhalt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eintrag .art { font-weight: 600; margin-right: 6px; }
+.eintrag .knoepfe { display: flex; gap: 6px; align-items: center; }
+.eintrag .knoepfe button { padding: 2px 9px; }
+.eintrag .knoepfe button.an { background: var(--ok); border-color: var(--ok); color: #000; }
+.eintrag .knoepfe button.aus { background: var(--badtake); border-color: var(--badtake); color: #fff; }
+.eintrag .hinweise { grid-column: 2 / 4; font-size: 12px; color: var(--filler); }
+.eintrag .grund { grid-column: 2 / 4; font-size: 12px; color: var(--muted); }
+.leer { padding: 16px; color: var(--muted); }
+
+.chat { flex: 1; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-height: 150px; }
+.verlauf { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 88%; padding: 6px 10px; border-radius: 10px; background: var(--panel2); white-space: pre-wrap; }
+.msg.du { align-self: flex-end; background: var(--accent); color: #fff; }
+.msg.denkt { color: var(--muted); font-style: italic; }
+.chatForm { display: flex; gap: 8px; padding: 8px; border-top: 1px solid var(--line); align-items: center; }
+.chatForm input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px; }
+.chatForm input:disabled { opacity: .5; }
+
+header { flex-wrap: wrap; }
+header button { white-space: nowrap; }

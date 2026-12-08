@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schnitt prüfen</title>
+  <link rel="stylesheet" href="schnitt.css">
+  <link rel="stylesheet" href="einblendungen.css">
+</head>
+<body>
+  <header>
+    <select id="projekt" aria-label="Video"></select>
+    <nav class="stufen" aria-label="Stufen"><a class="aktiv" aria-current="page">Schnitt</a><span class="muted">·</span><a id="zuEin" href="einblendungen.html">Einblendungen</a></nav>
+    <span id="laenge" class="muted"></span>
+    <span id="status" class="status"></span>
+    <span class="spacer"></span>
+    <label class="schalter" title="Gleicht Farbstiche und falsche Belichtung sanft aus, hebt Kontrast und Sättigung leicht an">
+      <input type="checkbox" id="farbeAuto" aria-label="Farbe automatisch optimieren"> Farbe automatisch optimieren
+    </label>
+    <button id="vorher" hidden title="Gedrückt halten: Original zeigen">Vorher</button>
+    <label class="schalter" title="Maximal: bei jedem Video neu gemessen, so laut wie es noch sauber klingt (bis −10 LUFS). Normal: übliche Reel-Lautstärke (−14 LUFS).">
+      Lautstärke <select id="lautheit" aria-label="Lautstärke beim Rendern"><option value="maximal">Maximal</option><option value="normal">Normal</option></select>
+    </label>
+    <span id="renderStatus" class="muted"></span>
+    <button id="render" class="primary">Fertig rendern</button>
+  </header>
+
+  <main>
+    <div class="oben">
+      <video id="video" playsinline preload="auto"></video>
+      <div id="text" class="text"></div>
+    </div>
+
+    <div class="leiste">
+      <button id="play" class="primary">▶ Ergebnis abspielen</button>
+      <button id="undo">Rückgängig</button>
+      <span id="zeit" class="muted"></span>
+      <div id="auswahl" class="auswahl" hidden>
+        <span id="auswahlGrund" class="chip"></span>
+        <span id="auswahlNotiz" class="notiz"></span>
+        <button id="anhoeren">Anhören</button>
+        <button id="behalten"></button>
+        <button id="loeschen" hidden>Löschen</button>
+      </div>
+    </div>
+
+    <canvas id="tl"></canvas>
+    <p class="hilfe">Ziehen = neuer Schnitt · Griffe ziehen = länger/kürzer · Alt = ohne Einrasten · Leertaste = Play · ⌘Z / ⇧⌘Z · ⌘+Scrollen = Zoom</p>
+    <p id="meldung" class="meldung" hidden></p>
+  </main>
+
+  <!-- Vorschau der Farboptimierung; gleiche Werte wie der Render (farbe.json), ungefähr gleiche Wirkung -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="farbfilter" color-interpolation-filters="sRGB">
+      <feComponentTransfer>
+        <feFuncR id="fR" type="gamma" amplitude="1" exponent="1" offset="0"/>
+        <feFuncG id="fG" type="gamma" amplitude="1" exponent="1" offset="0"/>
+        <feFuncB id="fB" type="gamma" amplitude="1" exponent="1" offset="0"/>
+      </feComponentTransfer>
+      <feComponentTransfer>
+        <feFuncR class="fK" type="linear" slope="1" intercept="0"/>
+        <feFuncG class="fK" type="linear" slope="1" intercept="0"/>
+        <feFuncB class="fK" type="linear" slope="1" intercept="0"/>
+      </feComponentTransfer>
+      <feColorMatrix id="fS" type="saturate" values="1"/>
+    </filter>
+  </svg>
+
+  <script type="module" src="schnitt.js"></script>
+</body>
+</html>

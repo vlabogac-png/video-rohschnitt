@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storyboard</title>
+  <link rel="stylesheet" href="schnitt.css">
+  <link rel="stylesheet" href="ein-board.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="kopf">
+      <h1 id="titel">Storyboard</h1>
+      <label class="stilwahl">Stil <select id="stil" aria-label="Look der Einblendungen"><option value="fein">Fein</option><option value="kraeftig">Kräftig</option></select></label>
+      <select id="projekt" aria-label="Video"></select>
+    </header>
+    <p id="unter" class="unter"></p>
+    <div id="szenen"></div>
+    <p id="meldung" class="meldung" hidden></p>
+  </div>
+
+  <footer class="leiste">
+    <div class="innen">
+      <p id="antwort" class="antwort"></p>
+      <form id="chatForm" class="chatForm">
+        <input id="chatText" type="text" autocomplete="off" placeholder="z. B. „Szene 3: Zahl weglassen“ oder „Szene 5 eine Sekunde später“" aria-label="Nachricht an Claude">
+        <button class="primary" id="senden">Senden</button>
+      </form>
+      <div class="unten">
+        <button id="neuPlanen" class="link" type="button">Alles neu planen</button>
+        <span id="renderStatus" class="status"></span>
+        <button id="render" class="primary">Freigeben &amp; rendern</button>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="ein-board.js"></script>
+</body>
+</html>

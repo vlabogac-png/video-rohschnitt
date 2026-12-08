@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Einblendungen</title>
+  <link rel="stylesheet" href="schnitt.css">
+  <link rel="stylesheet" href="ein-neu.css">
+</head>
+<body>
+  <div class="seite">
+    <header class="kopf">
+      <select id="projekt" aria-label="Video"></select>
+      <span id="status" class="status"></span>
+      <button id="render" class="primary">Fertig rendern</button>
+    </header>
+
+    <div class="mitte">
+      <section class="links">
+        <div id="buehne" class="buehne">
+          <video id="video" playsinline preload="auto"></video>
+          <div id="vollbild" class="vollbild" hidden><video id="bvideo" muted playsinline preload="auto" hidden></video><img id="bbild" alt="" hidden></div>
+          <div id="grafiken" class="grafiken"></div>
+        </div>
+        <div class="steuer">
+          <button id="play" class="rund" aria-label="Abspielen">▶</button>
+          <canvas id="leiste" aria-label="Zeitleiste"></canvas>
+        </div>
+      </section>
+
+      <section class="rechts">
+        <div id="liste" class="liste" aria-label="Einblendungen"></div>
+        <div class="claude">
+          <p id="antwort" class="antwort"></p>
+          <form id="chatForm" class="chatForm">
+            <input id="chatText" type="text" autocomplete="off" placeholder="Sag Claude, was anders sein soll …" aria-label="Nachricht an Claude">
+          </form>
+          <button id="neuPlanen" class="link" type="button">Alles neu planen</button>
+        </div>
+      </section>
+    </div>
+    <p id="meldung" class="meldung" hidden></p>
+  </div>
+  <script type="module" src="ein-neu.js"></script>
+</body>
+</html>

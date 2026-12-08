@@ -1,0 +1,40 @@
+body { overflow: hidden; }
+.seite { height: 100vh; display: flex; flex-direction: column; max-width: 1180px; margin: 0 auto; padding: 18px 24px 24px; gap: 18px; }
+.kopf { display: flex; align-items: center; gap: 14px; padding: 0; background: none; border: 0; }
+.kopf .status { flex: 1; }
+.mitte { flex: 1; min-height: 0; display: flex; gap: 36px; }
+.links { display: flex; flex-direction: column; gap: 14px; flex: none; }
+.buehne { position: relative; height: calc(100vh - 190px); aspect-ratio: 9 / 16; background: #000; border-radius: 14px; overflow: hidden; }
+.buehne video#video { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+.vollbild { position: absolute; inset: 0; background: #000; }
+.vollbild video, .vollbild img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; display: block; }
+.grafiken { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; pointer-events: none; }
+.steuer { display: flex; align-items: center; gap: 12px; }
+.rund { width: 38px; height: 38px; padding: 0; border-radius: 50%; flex: none; }
+#leiste { flex: 1; height: 38px; min-width: 0; cursor: pointer; }
+
+.rechts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.liste { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.karte { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--manual); border-radius: 12px; cursor: pointer; }
+.karte:hover { background: var(--panel2); }
+.karte.angenommen { border-left-color: var(--ok); }
+.karte.abgelehnt { border-left-color: var(--pause); opacity: .45; }
+.karte.gewaehlt { outline: 1px solid var(--text); }
+.karte .zeit { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+.karte .name { font-size: 16px; font-weight: 600; }
+.karte .inhalt { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.karte .knoepfe { display: flex; gap: 8px; }
+.karte .knoepfe button { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 17px; }
+.karte .knoepfe button.an { background: var(--ok); border-color: var(--ok); color: #000; }
+.karte .knoepfe button.aus { background: var(--badtake); border-color: var(--badtake); color: #fff; }
+.karte .mehr { grid-column: 2 / 4; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.karte .mehr b { color: var(--filler); font-weight: 600; }
+.leer { margin: auto; color: var(--muted); text-align: center; font-size: 16px; }
+
+.claude { display: flex; flex-direction: column; gap: 10px; }
+.antwort { margin: 0; color: var(--muted); font-size: 14px; min-height: 1.4em; }
+.chatForm input { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 14px 16px; }
+.chatForm input:focus { outline: none; border-color: var(--accent); }
+.chatForm input:disabled { opacity: .5; }
+button.link { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--muted); font-size: 13px; text-decoration: underline; }
+@media (max-width: 800px) { .mitte { flex-direction: column; overflow-y: auto; } .buehne { height: 55vh; } body { overflow: auto; } }

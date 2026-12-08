@@ -1,0 +1,41 @@
+:root { --karte: var(--panel); }
+body { overflow-y: auto; display: block; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 230px; }
+.kopf { display: flex; align-items: center; gap: 14px; padding: 0; background: none; border: 0; margin-bottom: 4px; }
+.kopf h1 { flex: 1; margin: 0; font: 700 28px/1.2 Georgia, serif; }
+.unter { color: var(--muted); margin: 0 0 22px; }
+.szene { display: grid; grid-template-columns: 168px 1fr; gap: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0 0 14px; scroll-margin-top: 16px; }
+.szene.blink { outline: 2px solid var(--accent); }
+.bild { position: relative; width: 168px; aspect-ratio: 9 / 16; background: #000; border-radius: 8px; overflow: hidden; align-self: start; }
+.bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bild .ebene { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; pointer-events: none; }
+.nr { position: absolute; left: 6px; top: 6px; z-index: 2; background: #000a; color: #fff; font: 700 12px system-ui; padding: 2px 8px; border-radius: 99px; }
+.zeit { font: 600 13px ui-monospace, Menlo, monospace; color: var(--muted); margin-bottom: 2px; }
+.sagt { font: 600 19px/1.35 Georgia, serif; margin: 2px 0 12px; }
+.ein { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.ein.abgelehnt { opacity: .45; }
+.ein .was { font-size: 15px; }
+.ein .was b { margin-right: 6px; }
+.ein .warum { grid-column: 1; font-size: 13px; color: var(--muted); }
+.ein .warn { grid-column: 1; font-size: 13px; color: var(--filler); }
+.ein .knoepfe { display: flex; gap: 6px; grid-row: 1 / span 2; grid-column: 2; }
+.ein .knoepfe button { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+.ein .knoepfe button.an { background: var(--ok); border-color: var(--ok); color: #000; }
+.ein .knoepfe button.aus { background: var(--badtake); border-color: var(--badtake); color: #fff; }
+.ein .st { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.frei { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.leer { color: var(--muted); text-align: center; padding: 60px 0; }
+
+.leiste { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 12px 20px 16px; z-index: 5; }
+.leiste .innen { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.antwort { margin: 0; color: var(--muted); font-size: 14px; min-height: 1.4em; white-space: pre-wrap; max-height: 4.2em; overflow-y: auto; }
+.chatForm { display: flex; gap: 8px; }
+.chatForm input { flex: 1; font: inherit; font-size: 16px; color: var(--text); background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.chatForm input:focus { outline: none; border-color: var(--accent); }
+.chatForm input:disabled { opacity: .5; }
+.unten { display: flex; align-items: center; gap: 14px; }
+.unten .status { flex: 1; text-align: right; }
+button.link { background: none; border: 0; padding: 0; color: var(--muted); font-size: 13px; text-decoration: underline; }
+@media (max-width: 640px) { .szene { grid-template-columns: 1fr; } }
+.sagt b { background: color-mix(in srgb, #b08a3e 40%, transparent); padding: 0 3px; border-radius: 3px; font-weight: 700; }
+.stilwahl { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Cutter</title>
+<style>
+  :root {
+    --bg: #111214; --panel: #1a1b1f; --panel2: #222329; --line: #2e3038; --text: #e8e8ea; --muted: #8b8d98;
+    --accent: #d97757; --sel: #4c8dff;
+    --pause: #6b6f7d; --filler: #f0a33a; --badtake: #e5484d; --manual: #9b6dff; --unklar: #2bb5a8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+  button, select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #4a4d58; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.on { background: #2b3550; border-color: var(--sel); }
+  button:disabled { opacity: .45; cursor: default; }
+  .app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font-size: 14px; margin: 0 8px 0 0; font-weight: 650; letter-spacing: .2px; }
+  header h1 span { color: var(--accent); }
+  .spacer { flex: 1; }
+  .status { color: var(--muted); font-size: 12px; min-width: 120px; text-align: right; }
+  main { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 14px; min-height: 0; overflow: hidden; }
+  .side { min-width: 0; }
+  .player { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .player { --vh: max(220px, min(calc(100vh - 330px), calc(42vw * 16 / 9))); }
+  video { height: var(--vh); width: calc(var(--vh) * 9 / 16); background: #000; border-radius: 10px; }
+  .transport { display: flex; gap: 6px; align-items: center; }
+  .time { font-variant-numeric: tabular-nums; color: var(--muted); margin-left: auto; }
+  .side { display: grid; grid-template-rows: auto auto 1fr; gap: 12px; min-height: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .card h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .stats { display: flex; gap: 22px; align-items: baseline; flex-wrap: wrap; }
+  .big { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .legend label { display: flex; gap: 6px; align-items: center; background: var(--panel2); border: 1px solid var(--line);
+    padding: 4px 8px; border-radius: 6px; cursor: pointer; user-select: none; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; }
+  .detail { min-height: 64px; }
+  .detail .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .detail .note { color: var(--muted); margin: 6px 0; }
+  .transcript { overflow: auto; line-height: 1.9; min-height: 0; }
+  .transcript span { padding: 1px 2px; border-radius: 3px; cursor: pointer; }
+  .transcript span:hover { background: var(--panel2); }
+  .transcript span.cut { text-decoration: line-through; opacity: .38; }
+  .transcript span.filler { color: var(--filler); }
+  .transcript span.now { background: var(--accent); color: #fff; opacity: 1; }
+  .tl-wrap { border-top: 1px solid var(--line); background: var(--panel); padding: 6px 14px 10px; }
+  .tl-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+  .tl-bar input[type=range] { width: 140px; }
+  #tl { width: 100%; height: 170px; display: block; border-radius: 8px; background: #0c0d0f; cursor: crosshair; }
+  .kbd { color: var(--muted); font-size: 11px; }
+  .kbd b { color: var(--text); font-weight: 500; background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .empty { display: grid; place-items: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Claude <span>Cutter</span></h1>
+    <select id="projectSel"></select>
+    <button id="skipBtn" class="on" title="Beim Abspielen die Schnitte überspringen">Schnitt-Vorschau: an</button>
+    <div class="spacer"></div>
+    <span class="status" id="status"></span>
+    <button id="renderDraft">Entwurf rendern</button>
+    <button id="renderFinal" class="primary">Final rendern</button>
+  </header>
+
+  <main>
+    <div class="player">
+      <video id="video" preload="auto" playsinline></video>
+      <div class="transport">
+        <button id="playBtn">▶︎ Abspielen</button>
+        <button id="cutBtn" disabled title="Markierten Bereich rausschneiden (X)">✂︎ Auswahl schneiden</button>
+        <span class="time" id="time">0:00.0</span>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>Ergebnis</h2>
+        <div class="stats">
+          <div><div class="big" id="stLen">–</div><div class="kbd">Länge nach Schnitt</div></div>
+          <div><div class="big" id="stOrig">–</div><div class="kbd">Original</div></div>
+          <div><div class="big" id="stCuts">–</div><div class="kbd">aktive Schnitte</div></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="card detail" id="detail"><h2>Auswahl</h2><div class="note">Klick auf einen Schnitt in der Timeline, um ihn zu bearbeiten. Ziehen markiert einen Bereich.</div></div>
+      <div class="card transcript" id="transcript"></div>
+    </div>
+  </main>
+
+  <div class="tl-wrap">
+    <div class="tl-bar">
+      <span>Zoom</span><input type="range" id="zoom" min="0" max="100" value="0">
+      <span class="kbd"><b>Leertaste</b> Play · <b>X</b> Auswahl schneiden · <b>R</b> Schnitt an/aus · <b>Entf</b> Schnitt löschen · <b>←/→</b> Frame (⇧ 1 s) · <b>⌘Z</b> Rückgängig · Kanten ziehen zum Anpassen</span>
+    </div>
+    <canvas id="tl"></canvas>
+  </div>
+</div>
+
+<script>
+const REASONS = {
+  pause:   { label: "Pausen",     color: "--pause" },
+  filler:  { label: "Füllwörter", color: "--filler" },
+  badtake: { label: "Bad Takes",  color: "--badtake" },
+  unklar:  { label: "Unklar",     color: "--unklar" },
+  manual:  { label: "Manuell",    color: "--manual" },
+};
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const $ = (id) => document.getElementById(id);
+const video = $("video"), canvas = $("tl"), ctx = canvas.getContext("2d");
+const FPS = 30, EDGE_PX = 6;
+
+let project = null, plan = null, words = [], rms = [], hidden = new Set();
+let view = { start: 0, span: 1 };          // sichtbarer Zeitbereich der Timeline
+let selCut = null, selRange = null, drag = null;
+let skipCuts = true, undo = [], redo = [], saveTimer = null, lastSeen = null;
+
+// ---------- Laden ----------
+async function loadProjects() {
+  const list = await (await fetch("/api/projects")).json();
+  $("projectSel").innerHTML = list.map((p) =>
+    `<option value="${p.name}">${p.name} · ${fmt(p.duration)}${p.hasPlan ? "" : " (kein Plan)"}</option>`).join("");
+  const want = new URLSearchParams(location.search).get("p") || list.find((p) => p.hasPlan)?.name || list[0]?.name;
+  $("projectSel").value = want;
+  if (want) openProject(want);
+}
+
+async function openProject(name) {
+  project = name; selCut = null; selRange = null; undo = []; redo = [];
+  history.replaceState(null, "", "?p=" + name);
+  video.src = `/files/${name}/proxy.mp4`;
+  const r = await fetch(`/api/projects/${name}/schnitt`);
+  if (!r.ok) { plan = null; setStatus("Noch kein Schnittplan – Claude erstellt ihn."); draw(); return; }
+  plan = await r.json(); lastSeen = plan.savedAt || plan.version;
+  const [t, s] = await Promise.all([
+    fetch(`/files/${name}/transcript_${plan.transcript}.json`).then((r) => r.json()),
+    fetch(`/files/${name}/silence.json`).then((r) => r.json()),
+  ]);
+  words = t.words; rms = s.rms_db;
+  view = { start: 0, span: plan.duration }; $("zoom").value = 0;
+  renderAll(); setStatus(plan.savedBy === "claude" ? "Vorschlag von Claude geladen" : "geladen");
+}
+
+// Änderungen von Claude (schnitt.json auf der Platte) automatisch übernehmen
+setInterval(async () => {
+  if (!project || !plan || saveTimer) return;
+  const r = await fetch(`/api/projects/${project}/schnitt`); if (!r.ok) return;
+  const fresh = await r.json();
+  const stamp = fresh.savedAt || fresh.version;
+  if (stamp !== lastSeen && fresh.savedBy !== "ui") {
+    pushUndo(); plan = fresh; lastSeen = stamp; selCut = null;
+    if (fresh.transcript) words = (await (await fetch(`/files/${project}/transcript_${fresh.transcript}.json`)).json()).words;
+    renderAll(); setStatus("Claude hat den Plan aktualisiert");
+  }
+}, 2000);
+
+// ---------- Speichern / Undo ----------
+function pushUndo() { if (plan) { undo.push(JSON.stringify(plan.cuts)); if (undo.length > 200) undo.shift(); redo = []; } }
+function change(fn) { pushUndo(); fn(); afterChange(); }
+function afterChange() {
+  renderAll(); setStatus("ungespeichert …");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    plan.version = (plan.version || 0) + 1;
+    const resp = await fetch(`/api/projects/${project}/schnitt`, { method: "PUT", body: JSON.stringify(plan) });
+    saveTimer = null;
+    if (resp.status === 409) { // Claude war schneller: dessen Stand laden
+      setStatus("Claude hat parallel geändert – neu geladen"); lastSeen = null; return;
+    }
+    const r = await resp.json();
+    plan.savedBy = "ui"; plan.savedAt = r.savedAt; lastSeen = r.savedAt;
+    setStatus("gespeichert " + new Date().toLocaleTimeString("de-DE"));
+  }, 500);
+}
+function undoStep(back) {
+  const from = back ? undo : redo, to = back ? redo : undo;
+  if (!from.length) return;
+  to.push(JSON.stringify(plan.cuts)); plan.cuts = JSON.parse(from.pop());
+  selCut = null; afterChange();
+}
+
+// ---------- Hilfen ----------
+const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+const setStatus = (t) => ($("status").textContent = t);
+const activeCuts = () => plan ? plan.cuts.filter((c) => c.active && !hidden.has(c.reason)) : [];
+const cutAt = (t) => activeCuts().find((c) => t >= c.start && t < c.end);
+const isFiller = (w) => /^(äh|ähm|äm|öh|öhm|ehm|em|hm+|mh|mhm)$/i.test(w.w.replace(/[^\wäöü]/gi, ""));
+function newId() { let i = plan.cuts.length + 1; while (plan.cuts.some((c) => c.id === "c" + i)) i++; return "c" + i; }
+function keptDuration() {
+  const cs = activeCuts().slice().sort((a, b) => a.start - b.start);
+  let removed = 0, pos = 0;
+  for (const c of cs) { const s = Math.max(c.start, pos); if (c.end > s) removed += c.end - s; pos = Math.max(pos, c.end); }
+  return plan.duration - removed;
+}
+
+// ---------- Rendering der Seitenleiste ----------
+function renderAll() { renderStats(); renderDetail(); renderTranscript(); draw(); }
+
+function renderStats() {
+  if (!plan) return;
+  $("stLen").textContent = fmt(keptDuration());
+  $("stOrig").textContent = fmt(plan.duration);
+  $("stCuts").textContent = activeCuts().length;
+  $("legend").innerHTML = Object.entries(REASONS).map(([k, r]) => {
+    const n = plan.cuts.filter((c) => c.reason === k && c.active).length;
+    return `<label title="Alle ${r.label} ein-/ausblenden"><input type="checkbox" data-r="${k}" ${hidden.has(k) ? "" : "checked"}>
+      <span class="sw" style="background:var(${r.color})"></span>${r.label} <span class="kbd">${n}</span></label>`;
+  }).join("");
+  $("legend").querySelectorAll("input").forEach((el) => el.onchange = () => {
+    el.checked ? hidden.delete(el.dataset.r) : hidden.add(el.dataset.r); renderAll();
+  });
+}
+
+function renderDetail() {
+  const d = $("detail");
+  if (selRange) {
+    d.innerHTML = `<h2>Markierter Bereich</h2><div class="row"><b>${fmt(selRange.start)} – ${fmt(selRange.end)}</b>
+      <span class="kbd">${(selRange.end - selRange.start).toFixed(2)} s</span>
+      <button class="primary" onclick="cutSelection()">✂︎ Rausschneiden</button><button onclick="playRange()">▶︎ Anhören</button></div>`;
+  } else if (selCut) {
+    const c = selCut, r = REASONS[c.reason] || { label: c.reason, color: "--manual" };
+    d.innerHTML = `<h2>Schnitt ${c.id}</h2>
+      <div class="row"><span class="sw" style="background:var(${r.color})"></span><b>${r.label}</b>
+      <span>${fmt(c.start)} – ${fmt(c.end)}</span><span class="kbd">${(c.end - c.start).toFixed(2)} s</span></div>
+      ${c.note ? `<div class="note">${escapeHtml(c.note)}</div>` : ""}
+      <div class="row"><button onclick="toggleCut()">${c.active ? "↺ Wiederherstellen (R)" : "✂︎ Wieder schneiden (R)"}</button>
+      <button onclick="playAround()">▶︎ Stelle anhören</button><button onclick="deleteCut()">Löschen</button></div>`;
+  } else {
+    d.innerHTML = `<h2>Auswahl</h2><div class="note">Klick auf einen Schnitt in der Timeline, um ihn zu bearbeiten. Ziehen markiert einen Bereich.</div>`;
+  }
+  $("cutBtn").disabled = !selRange;
+}
+const escapeHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function renderTranscript() {
+  if (!plan) { $("transcript").innerHTML = ""; return; }
+  $("transcript").innerHTML = "<h2>Transkript</h2>" + words.map((w, i) => {
+    const mid = (w.start + w.end) / 2;
+    const cls = [cutAt(mid) ? "cut" : "", isFiller(w) ? "filler" : ""].join(" ");
+    return `<span data-i="${i}" class="${cls}">${escapeHtml(w.w)}</span>`;
+  }).join(" ");
+}
+$("transcript").onclick = (e) => {
+  const i = e.target.dataset?.i; if (i == null) return;
+  video.currentTime = words[i].start; ensureVisible(words[i].start);
+};
+
+// ---------- Aktionen ----------
+function cutSelection() {
+  if (!selRange || selRange.end - selRange.start < 0.02) return;
+  const r = selRange;
+  change(() => { const c = { id: newId(), start: +r.start.toFixed(3), end: +r.end.toFixed(3), reason: "manual", active: true };
+    plan.cuts.push(c); plan.cuts.sort((a, b) => a.start - b.start); selCut = c; selRange = null; });
+}
+function toggleCut() { if (selCut) change(() => (selCut.active = !selCut.active)); }
+function deleteCut() { if (selCut) change(() => { plan.cuts = plan.cuts.filter((c) => c !== selCut); selCut = null; }); }
+let stopAt = null;
+function playAround() { const c = selCut; const was = skipCuts; skipCuts = false; video.currentTime = Math.max(0, c.start - 1.2);
+  stopAt = { t: c.end + 1.2, restore: was }; video.play(); }
+function playRange() { const was = skipCuts; skipCuts = false; video.currentTime = selRange.start;
+  stopAt = { t: selRange.end, restore: was }; video.play(); }
+
+// ---------- Timeline ----------
+const x2t = (x) => view.start + (x / canvas.clientWidth) * view.span;
+const t2x = (t) => ((t - view.start) / view.span) * canvas.clientWidth;
+const ROW = { ruler: 18, words: 30 };
+
+function draw() {
+  const dpr = devicePixelRatio || 1, W = canvas.clientWidth, H = canvas.clientHeight;
+  if (canvas.width !== W * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!plan) return;
+  const waveTop = ROW.ruler + ROW.words, waveH = H - waveTop - 4, mid = waveTop + waveH / 2;
+
+  // Lineal
+  ctx.fillStyle = css("--muted"); ctx.font = "10px -apple-system, sans-serif";
+  const step = [0.5, 1, 2, 5, 10, 15, 30, 60].find((s) => (s / view.span) * W > 70) || 120;
+  for (let t = Math.ceil(view.start / step) * step; t < view.start + view.span; t += step) {
+    const x = t2x(t); ctx.fillRect(x, 12, 1, 6); ctx.fillText(fmt(t).replace(/\.0$/, ""), x + 3, 10);
+  }
+
+  // Wellenform aus rms_db (10 ms Raster)
+  ctx.fillStyle = "#3b6ea8";
+  for (let x = 0; x < W; x++) {
+    const a = Math.floor(x2t(x) / 0.01), b = Math.max(a + 1, Math.floor(x2t(x + 1) / 0.01));
+    let mx = -100; for (let i = a; i < b && i < rms.length; i++) if (rms[i] > mx) mx = rms[i];
+    const amp = Math.max(0, Math.min(1, (mx + 60) / 55)) * (waveH / 2);
+    ctx.fillRect(x, mid - amp, 1, amp * 2 || 1);
+  }
+
+  // Schnitte
+  for (const c of plan.cuts) {
+    if (hidden.has(c.reason)) continue;
+    const x1 = t2x(c.start), x2 = t2x(c.end);
+    if (x2 < 0 || x1 > W) continue;
+    const col = css(REASONS[c.reason]?.color || "--manual");
+    if (c.active) {
+      ctx.fillStyle = col + "99"; ctx.fillRect(x1, waveTop, Math.max(1, x2 - x1), waveH + 4);
+      ctx.fillStyle = col; ctx.fillRect(x1, waveTop, Math.max(1, x2 - x1), 3);
+    } else {
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = col; ctx.strokeRect(x1 + .5, waveTop + .5, x2 - x1 - 1, waveH + 3); ctx.setLineDash([]);
+    }
+    if (c === selCut) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(x1, waveTop, x2 - x1, waveH + 4); ctx.lineWidth = 1; }
+  }
+
+  // Wörter
+  ctx.font = "11px -apple-system, sans-serif"; ctx.textBaseline = "middle";
+  let lastEnd = -1;
+  for (const w of words) {
+    const x1 = t2x(w.start), x2 = t2x(w.end);
+    if (x2 < 0 || x1 > W) continue;
+    const cut = cutAt((w.start + w.end) / 2);
+    ctx.fillStyle = isFiller(w) ? css("--filler") + "33" : "#ffffff10";
+    ctx.fillRect(x1, ROW.ruler + 4, Math.max(1, x2 - x1 - 1), ROW.words - 8);
+    if (x1 > lastEnd) {
+      ctx.fillStyle = cut ? "#ffffff55" : isFiller(w) ? css("--filler") : "#e8e8ea";
+      ctx.fillText(w.w, x1 + 2, ROW.ruler + ROW.words / 2);
+      lastEnd = x1 + ctx.measureText(w.w).width + 4;
+    }
+  }
+
+  // Auswahlbereich
+  if (selRange) {
+    ctx.fillStyle = css("--sel") + "40";
+    ctx.fillRect(t2x(selRange.start), ROW.ruler, t2x(selRange.end) - t2x(selRange.start), H - ROW.ruler);
+  }
+  // Playhead
+  const px = t2x(video.currentTime || 0);
+  ctx.fillStyle = css("--accent"); ctx.fillRect(px - 1, 0, 2, H);
+}
+
+function hit(x, y) {
+  const t = x2t(x), tol = (EDGE_PX / canvas.clientWidth) * view.span;
+  const cands = plan.cuts.filter((c) => !hidden.has(c.reason));
+  for (const c of cands) {
+    if (Math.abs(t - c.start) < tol) return { cut: c, edge: "start" };
+    if (Math.abs(t - c.end) < tol) return { cut: c, edge: "end" };
+  }
+  const c = cands.find((c) => t >= c.start && t <= c.end && y > ROW.ruler + ROW.words);
+  return c ? { cut: c } : null;
+}
+
+canvas.addEventListener("mousedown", (e) => {
+  if (!plan) return;
+  const x = e.offsetX, y = e.offsetY, h = hit(x, y);
+  if (h?.edge) { pushUndo(); drag = { type: "edge", cut: h.cut, edge: h.edge }; selCut = h.cut; selRange = null; }
+  else drag = { type: "maybe", x0: x, t0: x2t(x), hit: h };
+  renderDetail(); draw();
+});
+window.addEventListener("mousemove", (e) => {
+  if (!plan) return;
+  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (drag && e.buttons === 0) { window.dispatchEvent(new MouseEvent("mouseup")); return; } // verpasstes Loslassen
+  if (!drag) { const h = x >= 0 && y >= 0 && y <= r.height ? hit(x, y) : null; canvas.style.cursor = h?.edge ? "ew-resize" : h ? "pointer" : "crosshair"; return; }
+  const t = Math.max(0, Math.min(plan.duration, x2t(x)));
+  if (drag.type === "edge") {
+    const c = drag.cut;
+    if (drag.edge === "start") c.start = +Math.min(t, c.end - 0.02).toFixed(3);
+    else c.end = +Math.max(t, c.start + 0.02).toFixed(3);
+    video.currentTime = drag.edge === "start" ? c.start : c.end;
+    renderStats(); renderDetail(); draw();
+  } else if (drag.type === "maybe" && Math.abs(x - drag.x0) > 4) drag.type = "range";
+  if (drag.type === "range") {
+    selRange = { start: Math.min(drag.t0, t), end: Math.max(drag.t0, t) }; selCut = null; renderDetail(); draw();
+  }
+});
+window.addEventListener("mouseup", () => {
+  if (!drag) return;
+  if (drag.type === "edge") afterChange();
+  else if (drag.type === "maybe") {
+    selRange = null;
+    if (drag.hit?.cut) selCut = drag.hit.cut;
+    else { selCut = null; video.currentTime = drag.t0; }
+    renderDetail(); draw();
+  }
+  drag = null;
+});
+canvas.addEventListener("dblclick", (e) => { const h = hit(e.offsetX, e.offsetY); if (h?.cut) { selCut = h.cut; toggleCut(); } });
+canvas.addEventListener("wheel", (e) => {
+  if (!plan) return; e.preventDefault();
+  if (e.ctrlKey || e.metaKey) { // Zoom um den Mauszeiger
+    const t = x2t(e.offsetX), f = Math.exp(e.deltaY * 0.01);
+    view.span = Math.min(plan.duration, Math.max(2, view.span * f));
+    view.start = t - (e.offsetX / canvas.clientWidth) * view.span; syncZoomSlider();
+  } else view.start += ((e.deltaX || e.deltaY) / canvas.clientWidth) * view.span;
+  clampView(); draw();
+}, { passive: false });
+function clampView() { view.start = Math.max(0, Math.min(plan.duration - view.span, view.start)); }
+function syncZoomSlider() { $("zoom").value = Math.round(100 * Math.log(plan.duration / view.span) / Math.log(plan.duration / 2)); }
+$("zoom").oninput = (e) => {
+  if (!plan) return;
+  const center = video.currentTime;
+  view.span = plan.duration / Math.pow(plan.duration / 2, e.target.value / 100);
+  view.start = center - view.span / 2; clampView(); draw();
+};
+function ensureVisible(t) {
+  if (t < view.start || t > view.start + view.span) { view.start = t - view.span * 0.2; clampView(); }
+}
+
+// ---------- Wiedergabe ----------
+function tick() {
+  if (plan && !video.paused) {
+    const t = video.currentTime;
+    if (stopAt && t >= stopAt.t) { video.pause(); skipCuts = stopAt.restore; stopAt = null; }
+    else if (skipCuts) { const c = cutAt(t + 0.01); if (c) video.currentTime = c.end; }
+    if (t > view.start + view.span * 0.92) { view.start = t - view.span * 0.1; clampView(); }
+  }
+  $("time").textContent = `${fmt(video.currentTime || 0)} / ${plan ? fmt(plan.duration) : "–"}`;
+  highlightWord(); draw();
+  requestAnimationFrame(tick);
+}
+let lastWord = -1;
+function highlightWord() {
+  const t = video.currentTime, i = words.findIndex((w) => t >= w.start && t < w.end);
+  if (i === lastWord) return;
+  $("transcript").querySelector(".now")?.classList.remove("now");
+  if (i >= 0) { const el = $("transcript").querySelector(`[data-i="${i}"]`); el?.classList.add("now");
+    if (!video.paused) el?.scrollIntoView({ block: "nearest" }); }
+  lastWord = i;
+}
+video.onplay = video.onpause = () => ($("playBtn").textContent = video.paused ? "▶︎ Abspielen" : "❚❚ Pause");
+$("playBtn").onclick = () => (video.paused ? video.play() : video.pause());
+$("cutBtn").onclick = cutSelection;
+$("skipBtn").onclick = () => { skipCuts = !skipCuts; $("skipBtn").classList.toggle("on", skipCuts);
+  $("skipBtn").textContent = "Schnitt-Vorschau: " + (skipCuts ? "an" : "aus"); };
+$("projectSel").onchange = (e) => openProject(e.target.value);
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === " ") { e.preventDefault(); video.paused ? video.play() : video.pause(); }
+  else if (k === "x") cutSelection();
+  else if (k === "r") toggleCut();
+  else if (k === "delete" || k === "backspace") deleteCut();
+  else if (k === "escape") { selCut = null; selRange = null; renderDetail(); }
+  else if (k === "arrowleft" || k === "arrowright") {
+    e.preventDefault(); const d = (e.shiftKey ? 1 : 1 / FPS) * (k === "arrowleft" ? -1 : 1);
+    video.currentTime = Math.max(0, video.currentTime + d); ensureVisible(video.currentTime);
+  } else if (k === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoStep(!e.shiftKey); }
+});
+
+// ---------- Rendern ----------
+async function render(quality) {
+  await fetch(`/api/projects/${project}/render`, { method: "POST", body: JSON.stringify({ quality }) });
+  setStatus("Rendern läuft …"); $("renderDraft").disabled = $("renderFinal").disabled = true;
+  const poll = setInterval(async () => {
+    const s = await (await fetch(`/api/projects/${project}/render`)).json();
+    const prog = s.log?.match(/time=(\d+):(\d+):([\d.]+)/g)?.pop();
+    if (s.status === "läuft") setStatus("Rendern … " + (prog ? prog.slice(5) : ""));
+    else { clearInterval(poll); $("renderDraft").disabled = $("renderFinal").disabled = false;
+      setStatus(s.status === "fertig" ? `✓ fertig: rohschnitt_${quality}.mp4` : "Render-Fehler (siehe Log)");
+      if (s.status === "fertig") window.open(`/files/${project}/rohschnitt_${quality}.mp4`, "_blank"); }
+  }, 1000);
+}
+$("renderDraft").onclick = () => render("draft");
+$("renderFinal").onclick = () => render("final");
+
+window.addEventListener("resize", draw);
+loadProjects(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

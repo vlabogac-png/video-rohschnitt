@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Render-Seite für eine Einblendung: 1080×1920, transparenter Grund. Daten im #Hash als JSON {g, platz, base, hintergrund?}.
+     app/render_overlay.mjs stellt per window.setzeZeit(s) jedes Bild ein und macht einen Screenshot. -->
+<html lang="de"><head><meta charset="utf-8">
+<style>html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}#buehne{position:relative;width:1080px;height:1920px}</style>
+</head><body>
+<div id="buehne"></div>
+<script type="module">
+  import { VORLAGEN_CSS, setzeZeit, vorlageHTML } from "./ein-vorlagen.mjs";
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  document.head.insertAdjacentHTML("beforeend", `<style>${VORLAGEN_CSS}</style>`);
+  const buehne = document.getElementById("buehne");
+  if (d.hintergrund) buehne.style.background = `#333 url(${d.hintergrund}) center/cover`; // nur zur Sichtprüfung
+  buehne.innerHTML = vorlageHTML(d.g, { base: d.base || "", platz: d.platz, stil: d.stil });
+  window.setzeZeit = (s) => setzeZeit(buehne, s);
+  window.setzeZeit(d.zeit ?? 0);
+  await document.fonts.ready;
+  window.bereit = true;
+</script>
+</body></html>

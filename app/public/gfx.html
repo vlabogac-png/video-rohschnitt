@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- Render-Seite: zeigt eine einzelne Grafik in 1080×1920 auf transparentem Grund.
+     Headless Chrome macht davon einen Screenshot (pipeline/render_gfx.py). Daten kommen im #Hash als JSON. -->
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}</style>
+<script src="gfx.js"></script>
+</head><body>
+<div id="stage" style="position:relative;width:1080px;height:1920px"></div>
+<script>
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  document.head.insertAdjacentHTML("beforeend", `<style>@font-face{font-family:'F-${d.theme.font}';src:url(fonts/${d.theme.font})}</style>`);
+  document.getElementById("stage").innerHTML = gfxHTML(d.g, d.theme, d.base || "");
+</script>
+</body></html>

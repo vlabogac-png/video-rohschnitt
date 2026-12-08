@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Cutter – Entwurf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&family=Playfair+Display:ital,wght@1,600&family=Space+Grotesk:wght@600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e11; --panel: #16161b; --panel2: #1d1d24; --panel3: #25252e; --line: #2a2a34; --line2: #383845;
+    --text: #ececf1; --muted: #8b8b9a; --dim: #5d5d6b;
+    --accent: #8b5cf6; --accent-hi: #a78bfa; --accent-bg: #8b5cf61f; --accent-line: #8b5cf666;
+    --pause: #6b6f7d; --filler: #f0a33a; --badtake: #e5484d; --unklar: #2bb5a8; --manual: #4c8dff; --ok: #3dd68c;
+    --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.45 Inter, -apple-system, sans-serif; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: var(--line2); background: var(--panel3); }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  .btn-accent:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn-ghost:hover { color: var(--text); background: var(--panel2); }
+  .muted { color: var(--muted); } .dim { color: var(--dim); }
+  .screen { display: none; height: 100vh; } .screen.on { display: flex; flex-direction: column; }
+
+  /* Kopfzeile */
+  .top { height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--panel); flex: none; }
+  .logo { font-weight: 700; letter-spacing: .2px; display: flex; gap: 8px; align-items: center; }
+  .logo i { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: inline-grid; place-items: center; font-style: normal; font-size: 12px; }
+  .spacer { flex: 1; }
+
+  /* Assistent */
+  .wiz { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 32px 24px 0; }
+  .steps { display: flex; gap: 6px; align-items: center; margin-bottom: 28px; }
+  .step { display: flex; align-items: center; gap: 8px; color: var(--dim); font-weight: 500; }
+  .step b { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 12px; }
+  .step.on { color: var(--text); } .step.on b { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step.done { color: var(--muted); } .step.done b { background: var(--accent-bg); border-color: var(--accent-line); color: var(--accent-hi); }
+  .step-line { width: 40px; height: 1px; background: var(--line2); }
+  .wiz h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; text-align: center; }
+  .wiz .sub { color: var(--muted); text-align: center; margin-bottom: 26px; }
+  .wiz-body { width: min(1040px, 100%); }
+  .wiz-foot { position: sticky; bottom: 0; width: 100%; display: flex; justify-content: center; gap: 10px; padding: 16px; background: linear-gradient(transparent, var(--bg) 30%); margin-top: 24px; }
+
+  .drop { border: 1.5px dashed var(--line2); border-radius: 16px; padding: 48px; text-align: center; background: var(--panel); max-width: 640px; margin: 0 auto; }
+  .drop:hover { border-color: var(--accent); background: var(--accent-bg); }
+  .drop .ico { font-size: 34px; margin-bottom: 8px; }
+  .recent { max-width: 640px; margin: 26px auto 0; }
+  .recent h3, .card h3, .side h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .proj { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: var(--r); cursor: pointer; }
+  .proj:hover { background: var(--panel); }
+  .proj img { width: 36px; height: 64px; object-fit: cover; border-radius: 6px; }
+  .analyse { max-width: 640px; margin: 22px auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 8px; }
+  .an-row { display: flex; align-items: center; gap: 10px; }
+  .an-row .st { width: 18px; text-align: center; }
+  .bar { height: 4px; background: var(--panel3); border-radius: 2px; overflow: hidden; flex: 1; max-width: 160px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .preset { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; text-align: left; }
+  .preset:hover { border-color: var(--line2); }
+  .preset.sel { border-color: var(--accent); background: var(--accent-bg); }
+  .thumb { position: relative; aspect-ratio: 9/16; border-radius: 8px; overflow: hidden; background: #000; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .cap { position: absolute; left: 6%; right: 6%; bottom: 26%; text-align: center; line-height: 1.05; }
+  .preset .nm { font-weight: 600; margin: 8px 2px 1px; } .preset .ds { color: var(--muted); font-size: 11.5px; margin: 0 2px 2px; }
+  .preset.special .thumb { display: grid; place-items: center; background: var(--panel2); border: 1px dashed var(--line2); color: var(--muted); font-size: 26px; }
+
+  .tune { display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .intens { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 12px; }
+  .lvl { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 8px; text-align: center; cursor: pointer; background: var(--panel2); }
+  .lvl b { display: block; font-size: 20px; } .lvl span { font-size: 11px; color: var(--muted); }
+  .lvl.sel { border-color: var(--accent); background: var(--accent-bg); }
+  .lvl-desc { color: var(--muted); min-height: 40px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .opt .t { flex: 1; } .opt .t div:first-child { font-weight: 500; } .opt .t div:last-child { color: var(--muted); font-size: 12px; }
+  .sw { width: 36px; height: 20px; border-radius: 10px; background: var(--panel3); position: relative; cursor: pointer; flex: none; border: 1px solid var(--line2); }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: .15s; }
+  .sw.on { background: var(--accent); border-color: var(--accent); } .sw.on::after { left: 18px; background: #fff; }
+  .sw.lock { opacity: .6; cursor: default; }
+  select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  .summary-thumb { width: 150px; margin: 0 auto 12px; }
+
+  /* Editor */
+  .ed { flex: 1; display: grid; grid-template-columns: auto 1fr 360px; min-height: 0; }
+  .stage { padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: center; border-right: 1px solid var(--line); }
+  .phone { position: relative; height: calc(100vh - 52px - 230px - 90px); aspect-ratio: 9/16; border-radius: 14px; overflow: hidden; background: #000; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; }
+  .phone .cap { position: absolute; left: 8%; right: 8%; bottom: 27%; text-align: center; font-family: Anton, sans-serif; font-size: clamp(16px, 2.4vh, 26px); text-transform: uppercase; color: #fff; -webkit-text-stroke: 1px #000; text-shadow: 0 2px 0 #000; line-height: 1.1; }
+  .phone .cap em { color: #c4b5fd; font-style: normal; }
+  .phone .gfx { position: absolute; top: 18%; left: 10%; right: 10%; background: #ffffffee; color: #111; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: clamp(11px, 1.6vh, 15px); display: flex; gap: 8px; align-items: center; outline: 2px solid var(--accent); }
+  .safe { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .safe.on { display: block; }
+  .safe i { position: absolute; background: #e5484d33; border: 1px dashed #e5484daa; }
+  .transport { display: flex; gap: 6px; align-items: center; }
+  .center { display: flex; flex-direction: column; min-width: 0; padding: 16px; gap: 12px; overflow: auto; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .gcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; }
+  .gcard:hover { border-color: var(--line2); } .gcard.sel { border-color: var(--accent); }
+  .gcard .gv { aspect-ratio: 4/3; background: var(--panel2); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .gcard .gi { padding: 8px 10px; } .gcard .gi b { display: block; font-weight: 600; } .gcard .gi span { color: var(--muted); font-size: 11.5px; }
+  .tag { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: var(--panel3); color: var(--muted); }
+  .tag.v { background: var(--accent-bg); color: var(--accent-hi); }
+
+  .side { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  .tabs { display: flex; gap: 2px; padding: 8px; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; background: transparent; border: none; color: var(--muted); padding: 7px 4px; font-size: 12.5px; }
+  .tabs button.on { background: var(--panel3); color: var(--text); }
+  .tab { display: none; overflow: auto; padding: 14px; flex: 1; } .tab.on { display: block; }
+  .sug { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .sug.done { opacity: .45; }
+  .sug .hd { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 3px; flex: none; }
+  .sug .hd b { flex: 1; } .sug .tc { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .sug p { margin: 0 0 10px; color: #c9c9d3; }
+  .sug .acts { display: flex; gap: 6px; } .sug .acts button { padding: 5px 10px; font-size: 12px; }
+  .ask { display: flex; gap: 6px; margin-top: 8px; } .ask input { flex: 1; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+  .ask input:focus { outline: none; border-color: var(--accent); }
+  .group-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+  .group-h h3 { margin: 0; flex: 1; }
+  .ctl { margin-bottom: 14px; } .ctl label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .look { border-radius: 8px; overflow: hidden; border: 1.5px solid var(--line); cursor: pointer; }
+  .look.sel { border-color: var(--accent); }
+  .look img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .look span { display: block; font-size: 11px; padding: 4px 6px; background: var(--panel2); }
+  .fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .font { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; background: #000; font-size: 16px; }
+  .font.sel { border-color: var(--accent); }
+  .swatches { display: flex; gap: 8px; margin-bottom: 14px; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.sel { border-color: #fff; }
+  .side-foot { padding: 12px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+  .side-foot input { flex: 1; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+
+  .tl { height: 230px; border-top: 1px solid var(--line); background: var(--panel); flex: none; display: flex; flex-direction: column; }
+  .tl-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; color: var(--muted); font-size: 12px; }
+  .tracks { flex: 1; display: grid; grid-template-columns: 96px 1fr; overflow: hidden; padding: 0 14px 10px; gap: 4px 0; }
+  .tname { color: var(--muted); font-size: 11.5px; display: flex; align-items: center; gap: 6px; }
+  .track { position: relative; background: #0b0b0e; border-radius: 6px; height: 34px; overflow: hidden; }
+  .track.wave { height: 54px; }
+  .clip { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; font-size: 10.5px; padding: 2px 6px; overflow: hidden; white-space: nowrap; }
+  .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent-hi); left: 38%; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1 VIDEO ============ -->
+<section class="screen on" id="s1">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted">Entwurf · nur Ansicht</span></div>
+  <div class="wiz">
+    <div class="steps">
+      <div class="step on"><b>1</b>Video</div><div class="step-line"></div>
+      <div class="step"><b>2</b>Stil</div><div class="step-line"></div>
+      <div class="step"><b>3</b>Feinschliff</div><div class="step-line"></div>
+      <div class="step"><b>4</b>Editor</div>
+    </div>
+    <h1>Welches Video schneiden wir?</h1>
+    <div class="sub">Zieh dein Rohvideo hier rein. Die Analyse startet sofort im Hintergrund, während du den Stil wählst.</div>
+    <div class="wiz-body">
+      <div class="drop" onclick="go('s1b')">
+        <div class="ico">⬆︎</div>
+        <div style="font-size:15px;font-weight:600">Video hierher ziehen</div>
+        <div class="muted" style="margin-top:4px">oder klicken zum Auswählen · MOV, MP4 · bis 4K</div>
+      </div>
+      <div class="recent">
+        <h3>Zuletzt</h3>
+        <div class="proj" onclick="go('editor')"><img src="mock/frame.jpg" alt=""><div><b>IMG_0645</b><div class="muted">„Ich dachte lange, mein größter Traum …“ · 1:50 → 0:34</div></div><div class="spacer"></div><span class="tag v">Dynamic Minimal</span></div>
+        <div class="proj" onclick="go('editor')"><img src="mock/frame2.jpg" alt=""><div><b>IMG_0641</b><div class="muted">„Die meisten Menschen denken …“ · 1:22 → 0:36</div></div><div class="spacer"></div><span class="tag">noch kein Stil</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1b: Video geladen, Analyse läuft -->
+<section class="screen" id="s1b">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted">IMG_0645.MOV · 4K · 1:50</span></div>
+  <div class="wiz">
+    <div class="steps">
+      <div class="step on"><b>1</b>Video</div><div class="step-line"></div>
+      <div class="step"><b>2</b>Stil</div><div class="step-line"></div>
+      <div class="step"><b>3</b>Feinschliff</div><div class="step-line"></div>
+      <div class="step"><b>4</b>Editor</div>
+    </div>
+    <h1>Video geladen</h1>
+    <div class="sub">Während Claude analysiert, kannst du schon weitermachen.</div>
+    <div class="wiz-body">
+      <div style="display:flex;gap:22px;justify-content:center;align-items:flex-start">
+        <div class="thumb" style="width:150px;flex:none"><img src="mock/frame.jpg" alt=""></div>
+        <div class="analyse" style="margin:0;flex:1;max-width:420px">
+          <div class="an-row"><span class="st" style="color:var(--ok)">✓</span>Arbeitskopie erstellt (720p)</div>
+          <div class="an-row"><span class="st" style="color:var(--ok)">✓</span>Transkript mit Wortzeiten</div>
+          <div class="an-row"><span class="st" style="color:var(--ok)">✓</span>Pausen erkannt <span class="muted">· 16 Stellen, 66 s</span></div>
+          <div class="an-row"><span class="st" style="color:var(--accent-hi)">◐</span>Bad Takes suchen <div class="spacer"></div><div class="bar"><i style="width:62%"></i></div></div>
+          <div class="an-row dim"><span class="st">○</span>Grafik-Ideen sammeln</div>
+        </div>
+      </div>
+    </div>
+    <div class="wiz-foot"><button onclick="go('s1')">Anderes Video</button><button class="btn-accent" onclick="go('s2')">Weiter: Stil wählen →</button></div>
+  </div>
+</section>
+
+<!-- ============ 2 STIL ============ -->
+<section class="screen" id="s2">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted">Analyse läuft im Hintergrund · 80 %</span></div>
+  <div class="wiz">
+    <div class="steps">
+      <div class="step done"><b>✓</b>Video</div><div class="step-line"></div>
+      <div class="step on"><b>2</b>Stil</div><div class="step-line"></div>
+      <div class="step"><b>3</b>Feinschliff</div><div class="step-line"></div>
+      <div class="step"><b>4</b>Editor</div>
+    </div>
+    <h1>Welcher Stil?</h1>
+    <div class="sub">Jeder Stil legt Schnitt-Tempo, Untertitel, Grafiken und Farblook fest. Alles bleibt später änderbar.</div>
+    <div class="wiz-body"><div class="presets" id="presets"></div></div>
+    <div class="wiz-foot"><button onclick="go('s1b')">← Zurück</button><button class="btn-accent" onclick="go('s3')">Weiter: Feinschliff →</button></div>
+  </div>
+</section>
+
+<!-- ============ 3 FEINSCHLIFF ============ -->
+<section class="screen" id="s3">
+  <div class="top"><div class="logo"><i>✂</i>Claude Cutter</div><div class="spacer"></div><span class="muted">Analyse fertig ✓</span></div>
+  <div class="wiz">
+    <div class="steps">
+      <div class="step done"><b>✓</b>Video</div><div class="step-line"></div>
+      <div class="step done"><b>✓</b>Stil</div><div class="step-line"></div>
+      <div class="step on"><b>3</b>Feinschliff</div><div class="step-line"></div>
+      <div class="step"><b>4</b>Editor</div>
+    </div>
+    <h1>Wie viel soll passieren?</h1>
+    <div class="sub">Claude macht daraus einen Vorschlag. Du siehst jede Grafik vorab und kannst sie ändern.</div>
+    <div class="wiz-body">
+      <div class="tune">
+        <div class="card">
+          <h3>Edit-Stärke</h3>
+          <div class="intens" id="intens"></div>
+          <div class="lvl-desc" id="lvlDesc"></div>
+          <div class="opt"><div class="t"><div>Untertitel</div><div>Immer an. Design wählst du im Editor.</div></div><div class="sw on lock"></div></div>
+          <div class="opt"><div class="t"><div>Inhalte umstellen erlauben</div><div>z. B. den stärksten Satz als Hook nach vorne holen</div></div><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+          <div class="opt"><div class="t"><div>KI-Bilder erzeugen</div><div>Illustrationen zu wichtigen Begriffen</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="opt"><div class="t"><div>Audio verbessern</div><div>Rauschen entfernen, Lautheit −14 LUFS</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="opt"><div class="t"><div>Ausgabe</div><div>Format und Bildrate</div></div><select><option>1080 × 1920 · 30 fps</option><option>2160 × 3840 (4K) · 30 fps</option><option>1080 × 1920 · 60 fps</option></select></div>
+        </div>
+        <div class="card" style="text-align:center">
+          <h3 style="text-align:left">Dein Stil</h3>
+          <div class="thumb summary-thumb" id="sumThumb"></div>
+          <div style="font-weight:600" id="sumName"></div>
+          <div class="muted" id="sumDesc" style="font-size:12px"></div>
+          <button class="btn-ghost" style="margin-top:8px" onclick="go('s2')">Ändern</button>
+        </div>
+      </div>
+    </div>
+    <div class="wiz-foot"><button onclick="go('s2')">← Zurück</button><button class="btn-accent" onclick="go('editor')">✦ Claude schneiden lassen</button></div>
+  </div>
+</section>
+
+<!-- ============ 4 EDITOR ============ -->
+<section class="screen" id="editor">
+  <div class="top">
+    <div class="logo"><i>✂</i>Claude Cutter</div>
+    <span class="muted">IMG_0645</span><span class="tag v">Dynamic Minimal · Stärke 3</span>
+    <div class="spacer"></div>
+    <span class="muted">gespeichert</span>
+    <button onclick="go('s2')">Stil wechseln</button>
+    <button>Entwurf ansehen</button>
+    <button class="btn-accent">Final rendern</button>
+  </div>
+  <div class="ed">
+    <div class="stage">
+      <div class="phone">
+        <img src="mock/frame.jpg" alt="">
+        <div class="gfx">🏛️ <span>Pyramide in Mexiko</span></div>
+        <div class="cap">bis ich vor einer <em>Pyramide</em> stand</div>
+        <div class="safe" id="safe"><i style="top:0;left:0;right:0;height:14%"></i><i style="bottom:0;left:0;right:0;height:22%"></i><i style="top:30%;right:0;width:12%;bottom:22%"></i></div>
+      </div>
+      <div class="transport">
+        <button>⏮</button><button class="btn-accent">▶</button><button>⏭</button>
+        <span class="muted" style="margin-left:6px;font-variant-numeric:tabular-nums">0:12.4 / 0:34.1</span>
+        <button class="btn-ghost" onclick="document.getElementById('safe').classList.toggle('on')" title="Bereiche, die Instagram überdeckt">Safe Zones</button>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="group-h"><h3>Grafiken & Animationen · Vorschau</h3><span class="muted" style="font-size:12px">Klick = auswählen, rechts ändern</span></div>
+      <div class="gallery" id="gallery"></div>
+    </div>
+
+    <div class="side">
+      <div class="tabs">
+        <button class="on" data-tab="t-sug">Vorschläge <span class="tag v" id="sugCount">6</span></button>
+        <button data-tab="t-cap">Untertitel</button>
+        <button data-tab="t-col">Farbe</button>
+        <button data-tab="t-aud">Audio</button>
+      </div>
+
+      <div class="tab on" id="t-sug"></div>
+
+      <div class="tab" id="t-cap">
+        <h3>Schrift</h3>
+        <div class="fonts" id="fonts"></div>
+        <h3>Hervorhebung</h3>
+        <div class="swatches" id="swatches"></div>
+        <div class="ctl"><label>Größe <span>72 px</span></label><input type="range" value="60"></div>
+        <div class="ctl"><label>Position (Höhe) <span>27 %</span></label><input type="range" value="27"></div>
+        <div class="ctl"><label>Wörter gleichzeitig <span>3</span></label><input type="range" min="1" max="6" value="3"></div>
+        <div class="opt"><div class="t"><div>Animation</div><div>Wie neue Wörter erscheinen</div></div><select><option>Pop</option><option>Einblenden</option><option>Karaoke</option><option>Keine</option></select></div>
+        <div class="ask"><input placeholder="Oder sag Claude, was anders sein soll …"><button class="btn-accent">↵</button></div>
+      </div>
+
+      <div class="tab" id="t-col">
+        <h3>Look</h3>
+        <div class="looks" id="looks"></div>
+        <div class="ctl"><label>Look-Stärke <span>70 %</span></label><input type="range" value="70"></div>
+        <h3 style="margin-top:6px">Korrektur</h3>
+        <div class="ctl"><label>Belichtung <span>+0,1</span></label><input type="range" value="53"></div>
+        <div class="ctl"><label>Kontrast <span>+8</span></label><input type="range" value="58"></div>
+        <div class="ctl"><label>Temperatur <span>−200 K</span></label><input type="range" value="45"></div>
+        <div class="ctl"><label>Sättigung <span>+5</span></label><input type="range" value="55"></div>
+        <div class="opt"><div class="t"><div>Hauttöne schützen</div><div>Look verfärbt keine Gesichter</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="opt"><div class="t"><div>Vorher / Nachher</div><div>Teilt die Vorschau mit einem Schieberegler</div></div><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+
+      <div class="tab" id="t-aud">
+        <div class="opt" style="border:none"><div class="t"><div>Rauschen entfernen</div><div>DeepFilterNet</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="ctl"><label>Stärke <span>60 %</span></label><input type="range" value="60"></div>
+        <div class="opt"><div class="t"><div>Lautheit angleichen</div><div>Ziel −14 LUFS, Spitze −1 dBTP</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="opt"><div class="t"><div>Musik</div><div>Eigene Datei, wird unter der Stimme leiser</div></div><button>+ Hinzufügen</button></div>
+        <div class="opt"><div class="t"><div>Soundeffekte</div><div>Auf Schnitte, Pop-ups, Zooms</div></div><button>+ Hinzufügen</button></div>
+      </div>
+
+      <div class="side-foot"><input placeholder="Claude etwas sagen … z. B. „mehr Zooms in der zweiten Hälfte“"><button class="btn-accent">↵</button></div>
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="tl-bar"><span>Timeline</span><div class="spacer"></div><span>Zoom</span><input type="range" style="width:120px"><span>· Leertaste Play · X schneiden · R wiederherstellen</span></div>
+    <div class="tracks" id="tracks"></div>
+  </div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function go(id) { document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); }
+
+// ---- Presets (Untertitel-Vorschau direkt im Thumbnail)
+const PRESETS = [
+  { n: "Clean", d: "Nur Schnitte, dezente Untertitel", cap: "einfach mal <b>anfangen</b>", st: "font:600 13px Inter;color:#fff;text-shadow:0 1px 3px #000", hi: "#fff", f: "none" },
+  { n: "Hormozi Bold", d: "Fett, gelbes Wort, schnelle Zooms", cap: "EINFACH MAL <b>ANFANGEN</b>", st: "font:20px Anton;color:#fff;-webkit-text-stroke:1px #000;text-shadow:0 2px 0 #000", hi: "#ffd60a", f: "contrast(1.1) saturate(1.15)" },
+  { n: "Dynamic Minimal", d: "Modern, weiche Zooms, keine Emojis", cap: "einfach mal <b>anfangen</b>", st: "font:700 15px Inter;color:#fff;text-shadow:0 2px 6px #000a", hi: "#c4b5fd", f: "contrast(1.05)" },
+  { n: "Tech Explainer", d: "UI-Callouts, Icons, Screenshots", cap: "einfach mal <b>anfangen</b>", st: "font:600 14px 'Space Grotesk';color:#fff;background:#000c;padding:3px 6px;border-radius:6px", hi: "#5eead4", f: "contrast(1.05) saturate(.9)" },
+  { n: "Cinematic", d: "Ruhig, Film-Look, elegante Schrift", cap: "<i>einfach mal <b>anfangen</b></i>", st: "font:italic 600 15px 'Playfair Display';color:#f5e9d6;text-shadow:0 1px 4px #000", hi: "#f5c27a", f: "contrast(1.15) saturate(.8) sepia(.15)" },
+  { n: "Podcast Clip", d: "Große Zitate, gedeckte Farben", cap: "„einfach mal <b>anfangen</b>“", st: "font:600 14px Inter;color:#fff;background:#111d;padding:4px 7px;border-radius:4px", hi: "#fb923c", f: "saturate(.75)" },
+  { n: "Warm Vlog", d: "Warmer Look, verspielt, persönlich", cap: "einfach mal <b>anfangen</b>", st: "font:700 15px Inter;color:#fff;text-shadow:0 2px 0 #c2410c", hi: "#fde68a", f: "sepia(.25) saturate(1.2) brightness(1.05)" },
+  { n: "Business", d: "Kühl, sauber, Zahlen-Callouts", cap: "einfach mal <b>anfangen</b>", st: "font:600 13px Inter;color:#0f172a;background:#ffffffee;padding:3px 7px;border-radius:4px", hi: "#2563eb", f: "saturate(.85) hue-rotate(-8deg)" },
+  { n: "Retro / Film", d: "Korn, Vintage, Schreibmaschine", cap: "einfach mal <b>anfangen</b>", st: "font:15px 'Special Elite';color:#fdf6e3;text-shadow:0 1px 2px #000", hi: "#fca5a5", f: "sepia(.45) contrast(1.1) saturate(.7)" },
+  { n: "Edutainment", d: "Viele Icons, Pfeile, Diagramme", cap: "einfach mal <b>anfangen</b> ✏️", st: "font:800 15px Inter;color:#fff;-webkit-text-stroke:.6px #000;text-shadow:0 2px 0 #000", hi: "#86efac", f: "saturate(1.25) contrast(1.05)" },
+];
+let selPreset = 2;
+function thumbHTML(p) {
+  return `<img src="mock/frame.jpg" style="filter:${p.f}" alt=""><div class="cap" style="${p.st}">${p.cap.replace(/<b>(.*?)<\/b>/, `<b style="color:${p.hi}">$1</b>`)}</div>`;
+}
+function renderPresets() {
+  $("presets").innerHTML = PRESETS.map((p, i) =>
+    `<div class="preset ${i === selPreset ? "sel" : ""}" onclick="selPreset=${i};renderPresets();renderSummary()">
+      <div class="thumb">${thumbHTML(p)}</div><div class="nm">${p.n}</div><div class="ds">${p.d}</div></div>`).join("") +
+    `<div class="preset special"><div class="thumb">＋</div><div class="nm">Aus Referenzvideo</div><div class="ds">Claude analysiert ein Beispiel-Reel</div></div>
+     <div class="preset special"><div class="thumb">★</div><div class="nm">Meine Stile</div><div class="ds">Gespeicherte eigene Presets</div></div>`;
+}
+function renderSummary() { const p = PRESETS[selPreset]; $("sumThumb").innerHTML = thumbHTML(p); $("sumName").textContent = p.n; $("sumDesc").textContent = p.d; }
+
+// ---- Edit-Stärke
+const LEVELS = [
+  ["Minimal", "Nur Pausen und Bad Takes raus, dazu Untertitel. Sonst nichts."],
+  ["Leicht", "Dazu dezente Punch-in-Zooms etwa alle 8–10 Sekunden."],
+  ["Mittel", "Zooms auf betonten Wörtern, etwa eine Grafik alle 10 Sekunden."],
+  ["Viel", "Dazu KI-Bilder, Übergänge und mehr Text-Callouts."],
+  ["Maximum", "Bildwechsel alle 1–3 Sekunden, Pattern Interrupts alle 3–5 Sekunden."],
+];
+let lvl = 2;
+function renderLevels() {
+  $("intens").innerHTML = LEVELS.map((l, i) => `<div class="lvl ${i === lvl ? "sel" : ""}" onclick="lvl=${i};renderLevels()"><b>${i + 1}</b><span>${l[0]}</span></div>`).join("");
+  $("lvlDesc").textContent = LEVELS[lvl][1];
+}
+
+// ---- Editor: Vorschläge
+const SUGS = [
+  { c: "--badtake", t: "Bad Take", tc: "0:10 – 0:27", p: "Abgebrochen („… und merkte, hm.“). Neuer Anlauf ab 0:27 mit der Pyramide in Mexiko.", a: ["Annehmen", "Anhören", "Ablehnen"] },
+  { c: "--badtake", t: "Bad Take", tc: "0:37 – 0:43", p: "Zwei abgebrochene Anläufe von „Ich habe gesehen, okay …“. Der dritte ist vollständig.", a: ["Annehmen", "Anhören", "Ablehnen"] },
+  { c: "--accent", t: "Grafik: Ort", tc: "0:12 – 0:15", p: "Kleine Karte „Pyramide in Mexiko“ oben einblenden, während du davon erzählst.", a: ["Annehmen", "Vorschau", "Ablehnen"], ask: true },
+  { c: "--accent", t: "Zoom", tc: "0:21", p: "Punch-in auf 115 % bei „konsumiert“. Das ist die Kernaussage.", a: ["Annehmen", "Vorschau", "Ablehnen"] },
+  { c: "--manual", t: "Hook", tc: "0:31 → 0:00", p: "„In unserem Leben geht es darum, Schönheit zu produzieren“ als Einstieg nach vorne holen?", a: ["Annehmen", "Vorschau", "Ablehnen"] },
+  { c: "--unklar", t: "Unklar", tc: "0:00 – 0:03", p: "Laut, aber nicht transkribiert. Vermutlich Vorbereitung, bitte kurz reinhören.", a: ["Schneiden", "Anhören", "Behalten"] },
+];
+function renderSugs() {
+  $("t-sug").innerHTML = `<div class="group-h"><h3>Claudes Vorschläge</h3><button class="btn-ghost" style="padding:3px 8px;font-size:12px" onclick="document.querySelectorAll('.sug').forEach(s=>s.classList.add('done'))">Alle annehmen</button></div>` +
+    SUGS.map((s, i) => `<div class="sug" id="sug${i}">
+      <div class="hd"><span class="dot" style="background:var(${s.c})"></span><b>${s.t}</b><span class="tc">${s.tc}</span></div>
+      <p>${s.p}</p>
+      <div class="acts">${s.a.map((a, j) => `<button class="${j === 0 ? "btn-accent" : ""}" onclick="${j !== 1 ? `$('sug${i}').classList.add('done')` : ""}">${a}</button>`).join("")}</div>
+      ${s.ask ? `<div class="ask"><input placeholder="Ändern … z. B. „mit Foto statt Icon“"><button>↵</button></div>` : ""}
+    </div>`).join("");
+}
+
+// ---- Galerie
+const GFX = [
+  { t: "Ort-Karte", s: "0:12 · 3 s · Standbild", v: `<div style="background:#fff;color:#111;border-radius:8px;padding:6px 9px;font-weight:700;font-size:12px">🏛️ Pyramide in Mexiko</div>`, sel: true },
+  { t: "KI-Bild", s: "0:16 · 2 s · Kurzclip", v: `<div style="width:100%;height:100%;background:radial-gradient(circle at 60% 40%,#f59e0b,#7c2d12 70%);display:grid;place-items:end center;padding-bottom:8px;font-size:11px;color:#fff">Pyramide bei Sonnenuntergang</div>`, tag: "KI" },
+  { t: "Zoom", s: "0:21 · Punch-in 115 %", v: `<div style="width:62%;aspect-ratio:9/16;max-height:85%;border:2px dashed var(--accent-hi);border-radius:6px;display:grid;place-items:center"><div style="width:70%;height:70%;border:2px solid var(--accent-hi);border-radius:4px"></div></div>` },
+  { t: "Keyword", s: "0:24 · „KONSUMIERT“", v: `<div style="font:26px Anton;color:#fff;letter-spacing:1px;-webkit-text-stroke:1px #000">KONSUMIERT</div>` },
+  { t: "Gegenüberstellung", s: "0:27 · 4 s · Kurzclip", v: `<div style="display:flex;gap:4px;font-weight:700;font-size:10.5px"><span style="background:#e5484d;padding:5px 6px;border-radius:6px">Konsumieren</span><span style="align-self:center">→</span><span style="background:#3dd68c;color:#052;padding:5px 6px;border-radius:6px">Geben</span></div>` },
+  { t: "Abschluss", s: "0:32 · 2 s", v: `<div style="text-align:center;font-weight:700;font-size:13px">Schönheit<br><span style="color:var(--accent-hi);font-size:18px">produzieren</span></div>` },
+];
+function renderGallery() {
+  $("gallery").innerHTML = GFX.map((g, i) => `<div class="gcard ${g.sel ? "sel" : ""}" onclick="document.querySelectorAll('.gcard').forEach((c,j)=>c.classList.toggle('sel',j===${i}))">
+    <div class="gv">${g.v}</div><div class="gi"><b>${g.t} ${g.tag ? `<span class="tag v">${g.tag}</span>` : ""}</b><span>${g.s}</span></div></div>`).join("") +
+    `<div class="gcard" style="display:grid;place-items:center;border-style:dashed;min-height:150px;color:var(--muted)"><div style="text-align:center"><div style="font-size:22px">＋</div>Grafik hinzufügen</div></div>`;
+}
+
+// ---- Seitenleiste Tabs, Schriften, Farben, Looks
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === b.dataset.tab));
+});
+const FONTS = [["Anton", "font-family:Anton;text-transform:uppercase"], ["Inter Bold", "font-family:Inter;font-weight:800"], ["Space Grotesk", "font-family:'Space Grotesk'"], ["Playfair", "font-family:'Playfair Display';font-style:italic"]];
+$("fonts").innerHTML = FONTS.map((f, i) => `<div class="font ${i === 0 ? "sel" : ""}" style="${f[1]}" onclick="document.querySelectorAll('.font').forEach((x,j)=>x.classList.toggle('sel',j===${i}))">${f[0]}</div>`).join("");
+const SW = ["#c4b5fd", "#ffd60a", "#5eead4", "#fb923c", "#f472b6", "#ffffff"];
+$("swatches").innerHTML = SW.map((c, i) => `<div class="swatch ${i === 0 ? "sel" : ""}" style="background:${c}" onclick="document.querySelectorAll('.swatch').forEach((x,j)=>x.classList.toggle('sel',j===${i}));document.querySelector('.phone .cap em').style.color='${c}'"></div>`).join("");
+const LOOKS = [["Neutral", "none"], ["Teal & Orange", "contrast(1.1) saturate(1.1) hue-rotate(-6deg)"], ["Warm", "sepia(.25) saturate(1.2)"], ["Kühl", "saturate(.85) hue-rotate(10deg) brightness(1.03)"], ["Film", "contrast(1.15) saturate(.8) sepia(.15)"], ["Vintage", "sepia(.45) contrast(1.1) saturate(.7)"]];
+$("looks").innerHTML = LOOKS.map((l, i) => `<div class="look ${i === 1 ? "sel" : ""}" onclick="document.querySelectorAll('.look').forEach((x,j)=>x.classList.toggle('sel',j===${i}));document.querySelector('.phone img').style.filter='${l[1]}'"><img src="mock/frame.jpg" style="filter:${l[1]}" alt=""><span>${l[0]}</span></div>`).join("");
+
+// ---- Timeline (statische Skizze)
+function clips(list) { return list.map(([l, w, c, t]) => `<div class="clip" style="left:${l}%;width:${w}%;background:${c}">${t || ""}</div>`).join(""); }
+const wave = Array.from({ length: 160 }, (_, i) => { const h = 6 + Math.abs(Math.sin(i * .7) * Math.cos(i * .23)) * 38; return `<i style="position:absolute;left:${i * .625}%;top:${27 - h / 2}px;width:.35%;height:${h}px;background:#3b6ea8"></i>`; }).join("");
+$("tracks").innerHTML = `
+  <div class="tname">Video</div><div class="track wave">${wave}${clips([[0, 3, "#e5484d99"], [9, 15, "#e5484d99"], [33, 6, "#e5484d99"], [83, 3, "#e5484d99"], [55, 5, "#6b6f7d99"], [70, 9, "#6b6f7d99"]])}<div class="playhead"></div></div>
+  <div class="tname">Untertitel</div><div class="track">${clips([[3, 6, "#8b5cf633", "Ich dachte lange …"], [24, 9, "#8b5cf633", "bis ich vor einer Pyramide …"], [39, 15, "#8b5cf633", "das ist ein weiteres Highlight …"], [60, 10, "#8b5cf633", "nur konsumiert habe"], [86, 14, "#8b5cf633", "Schönheit produzieren"]])}<div class="playhead"></div></div>
+  <div class="tname">Grafiken</div><div class="track">${clips([[26, 8, "#8b5cf6aa", "Ort-Karte"], [35, 5, "#8b5cf6aa", "KI-Bild"], [62, 6, "#8b5cf6aa", "Keyword"], [72, 10, "#8b5cf6aa", "Gegenüberst."], [92, 6, "#8b5cf6aa", "Abschluss"]])}<div class="playhead"></div></div>
+  <div class="tname">Audio</div><div class="track">${clips([[0, 100, "#3dd68c22", "Stimme · entrauscht · −14 LUFS"]])}<div class="playhead"></div></div>`;
+
+renderPresets(); renderSummary(); renderLevels(); renderSugs(); renderGallery();
+if (location.hash) go(location.hash.slice(1));
+window.addEventListener("hashchange", () => go(location.hash.slice(1) || "s1"));
+</script>
+</body>
+</html>
